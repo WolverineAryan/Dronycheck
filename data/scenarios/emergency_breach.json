@@ -1,0 +1,42 @@
+{
+  "scenario_id": "emergency_breach",
+  "title": "Emergency Perimeter Breach & Unattended Object",
+  "description": "Nighttime perimeter breach at perimeter_north followed by an unattended suspicious bag/crate (EXTRA_OBJECT) plus 1 intentionally malformed telemetry packet for resilience verification.",
+  "video_id": "emergency_breach",
+  "is_synthetic_scenario": true,
+  "duration_sec": 12,
+  "fps": 1,
+  "width": 960,
+  "height": 540,
+  "monitoring_purpose": "Critical boundary defense: immediately detect fence breaches, unattended extra objects, and stay resilient against dropped/malformed telemetry packets.",
+  "watch_spots": [
+    {
+      "spot_id": "ws_perimeter_north",
+      "zone_id": "perimeter_north",
+      "name": "North Perimeter Fence",
+      "polygon_norm": [[0.08, 0.22], [0.92, 0.22], [0.92, 0.78], [0.08, 0.78]],
+      "monitoring_intent": "Flag unauthorized fence crossing and unattended objects left along perimeter_north.",
+      "baseline_frame_sec": 0
+    }
+  ],
+  "expected_highlights": {
+    "perimeter_breach_sec": 2,
+    "unattended_object_sec": 5,
+    "malformed_telemetry_sec": 6,
+    "watchlist_ocr_token": "RESTRICTED"
+  },
+  "frames": [
+    {"sec": 0, "wall_clock": "02:14:00", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42256, "lon": -122.08412, "altitude_m": 14.0, "heading_deg": 0, "battery_pct": 72}, "hud_text": "CAM02 2026-12-31 02:14:00 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:00", "PERIMETER_NORTH", "RESTRICTED"], "detections": [], "caption": "Baseline view of north perimeter fence; area clear."},
+    {"sec": 1, "wall_clock": "02:14:05", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42256, "lon": -122.08412, "altitude_m": 14.0, "heading_deg": 1, "battery_pct": 72}, "hud_text": "CAM02 2026-12-31 02:14:05 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:05", "PERIMETER_NORTH", "RESTRICTED"], "detections": [], "caption": "North perimeter remains quiet."},
+    {"sec": 2, "wall_clock": "02:14:10", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42256, "lon": -122.08411, "altitude_m": 14.0, "heading_deg": 359, "battery_pct": 72}, "hud_text": "CAM02 2026-12-31 02:14:10 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:10", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BREACH_01", "label": "person", "confidence": 0.93, "bbox": [0.42, 0.34, 0.52, 0.72], "attributes": {"role": "intruder", "description": "Person crossing north perimeter fence"}}], "caption": "CRITICAL: Person breaches restricted north perimeter fence."},
+    {"sec": 3, "wall_clock": "02:14:15", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08410, "altitude_m": 14.0, "heading_deg": 2, "battery_pct": 71}, "hud_text": "CAM02 2026-12-31 02:14:15 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:15", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BREACH_01", "label": "person", "confidence": 0.92, "bbox": [0.48, 0.36, 0.57, 0.73], "attributes": {"role": "intruder", "description": "Person inside north perimeter carrying backpack"}}], "caption": "Intruder moves deeper inside restricted zone carrying a backpack."},
+    {"sec": 4, "wall_clock": "02:14:20", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08410, "altitude_m": 14.0, "heading_deg": 3, "battery_pct": 71}, "hud_text": "CAM02 2026-12-31 02:14:20 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:20", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BREACH_01", "label": "person", "confidence": 0.90, "bbox": [0.56, 0.38, 0.65, 0.74], "attributes": {"role": "intruder", "description": "Person placing object near fence"}}, {"track_id": "T_BAG_01", "label": "backpack", "confidence": 0.86, "bbox": [0.50, 0.58, 0.58, 0.72], "attributes": {"extra_object": true, "description": "Dark unattended backpack"}}], "caption": "Intruder drops dark backpack inside north perimeter watch spot."},
+    {"sec": 5, "wall_clock": "02:14:25", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08411, "altitude_m": 14.0, "heading_deg": 1, "battery_pct": 71}, "hud_text": "CAM02 2026-12-31 02:14:25 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:25", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BAG_01", "label": "backpack", "confidence": 0.88, "bbox": [0.50, 0.58, 0.58, 0.72], "attributes": {"extra_object": true, "description": "Dark unattended backpack"}}], "caption": "Person exits frame leaving unattended backpack (EXTRA_OBJECT)."},
+    {"sec": 6, "wall_clock": "02:14:30", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": null, "telemetry_raw_malformed": "{\"sec\":6,\"lat\":\"BAD_COORDS\",CORRUPT", "hud_text": "CAM02 2026-12-31 02:14:30 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:30", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BAG_01", "label": "backpack", "confidence": 0.87, "bbox": [0.50, 0.58, 0.58, 0.72], "attributes": {"extra_object": true, "description": "Dark unattended backpack"}}], "caption": "Unattended backpack persists while telemetry packet is malformed (resilience test)."},
+    {"sec": 7, "wall_clock": "02:14:35", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08411, "altitude_m": 14.0, "heading_deg": 0, "battery_pct": 70}, "hud_text": "CAM02 2026-12-31 02:14:35 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:35", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BAG_01", "label": "backpack", "confidence": 0.89, "bbox": [0.50, 0.58, 0.58, 0.72], "attributes": {"extra_object": true, "description": "Dark unattended backpack"}}], "caption": "Telemetry restored; unattended backpack remains (10s persistence)."},
+    {"sec": 8, "wall_clock": "02:14:40", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08411, "altitude_m": 14.0, "heading_deg": 0, "battery_pct": 70}, "hud_text": "CAM02 2026-12-31 02:14:40 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:40", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BAG_01", "label": "backpack", "confidence": 0.89, "bbox": [0.50, 0.58, 0.58, 0.72], "attributes": {"extra_object": true, "description": "Dark unattended backpack"}}], "caption": "Unattended backpack persists (15s); HIGH alert raised for response team."},
+    {"sec": 9, "wall_clock": "02:14:45", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08411, "altitude_m": 14.0, "heading_deg": 0, "battery_pct": 70}, "hud_text": "CAM02 2026-12-31 02:14:45 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:45", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_BAG_01", "label": "backpack", "confidence": 0.88, "bbox": [0.50, 0.58, 0.58, 0.72], "attributes": {"extra_object": true, "description": "Dark unattended backpack"}}], "caption": "Unattended object still visible along north fence."},
+    {"sec": 10, "wall_clock": "02:14:50", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08411, "altitude_m": 14.0, "heading_deg": 0, "battery_pct": 69}, "hud_text": "CAM02 2026-12-31 02:14:50 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:50", "PERIMETER_NORTH", "RESTRICTED"], "detections": [{"track_id": "T_SEC_01", "label": "person", "confidence": 0.91, "bbox": [0.46, 0.37, 0.56, 0.73], "attributes": {"role": "security_guard", "description": "Security responder inspecting unattended backpack"}}], "caption": "Security responder arrives to inspect and recover unattended object."},
+    {"sec": 11, "wall_clock": "02:14:55", "zone_id": "perimeter_north", "spot_id": "ws_perimeter_north", "telemetry": {"lat": 37.42255, "lon": -122.08412, "altitude_m": 14.0, "heading_deg": 0, "battery_pct": 69}, "hud_text": "CAM02 2026-12-31 02:14:55 ALT:14.0m PERIMETER_NORTH RESTRICTED", "ocr_tokens": ["CAM02", "02:14:55", "PERIMETER_NORTH", "RESTRICTED"], "detections": [], "caption": "North perimeter cleared; incident closed."}
+  ]
+}

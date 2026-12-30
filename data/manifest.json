@@ -1,0 +1,470 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-30T11:49:11Z",
+  "project": "Dronycheck \u2014 Drone Security Analyst Agent",
+  "extraction_spec": {
+    "fps": 1,
+    "jpeg_scale": "min(960,iw):-2",
+    "jpeg_quality": 4,
+    "jpeg_pattern": "frame_%05d.jpg",
+    "thumb_scale": "min(320,iw):-2",
+    "thumb_format": "webp",
+    "thumb_pattern": "thumbs/frame_%05d.webp"
+  },
+  "tesseract_status": {
+    "installed": false,
+    "reason": "winget installer downloaded & verified (UB-Mannheim.TesseractOCR 5.4.0.20240606) but machine-scope install requires interactive UAC elevation; user-scope installer unavailable in winget."
+  },
+  "core_videos_count": 5,
+  "bonus_and_synthetic_count": 2,
+  "planned_unseen_count": 5,
+  "videos": [
+    {
+      "slot": 1,
+      "video_id": "intel_car_detection",
+      "title": "Intel IoT DevKit \u2014 Car Detection (Road / Parking Approach)",
+      "status": "ready",
+      "category": "vehicle_parking",
+      "is_synthetic": false,
+      "source": "Intel IoT DevKit sample-videos (GitHub)",
+      "source_url": "https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/car-detection.mp4",
+      "license": "CC BY 4.0",
+      "raw_path": "data/raw_videos/intel_car_detection.mp4",
+      "frames_dir": "data/frames/intel_car_detection",
+      "thumbs_dir": "data/frames/intel_car_detection/thumbs",
+      "telemetry_path": "data/telemetry/intel_car_detection.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 31,
+      "duration_sec": 30.16,
+      "width": 768,
+      "height": 432,
+      "codec": "h264",
+      "fps": 12.5,
+      "file_size_bytes": 2811553,
+      "extracted_frame_count": 30,
+      "thumbnail_count": 30,
+      "default_zone_id": "garage",
+      "monitoring_intent": "Track vehicles entering, dwelling, and exiting the roadway/garage approach zone.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_garage_lane",
+          "zone_id": "garage",
+          "name": "Vehicle Entry Lane",
+          "polygon_norm": [
+            [
+              0.1,
+              0.25
+            ],
+            [
+              0.9,
+              0.25
+            ],
+            [
+              0.9,
+              0.9
+            ],
+            [
+              0.1,
+              0.9
+            ]
+          ],
+          "baseline_frame_sec": 0
+        }
+      ],
+      "ocr_notes": "Clean daytime roadway frame without burned-in CCTV HUD timestamp; potential vehicle plate OCR only when large/close."
+    },
+    {
+      "slot": 2,
+      "video_id": "intel_person_bicycle_car",
+      "title": "Intel IoT DevKit \u2014 Person, Bicycle & Car Detection",
+      "status": "ready",
+      "category": "multi_class_gate",
+      "is_synthetic": false,
+      "source": "Intel IoT DevKit sample-videos (GitHub)",
+      "source_url": "https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/person-bicycle-car-detection.mp4",
+      "license": "CC BY 4.0",
+      "raw_path": "data/raw_videos/intel_person_bicycle_car.mp4",
+      "frames_dir": "data/frames/intel_person_bicycle_car",
+      "thumbs_dir": "data/frames/intel_person_bicycle_car/thumbs",
+      "telemetry_path": "data/telemetry/intel_person_bicycle_car.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 54,
+      "duration_sec": 53.917,
+      "width": 768,
+      "height": 432,
+      "codec": "h264",
+      "fps": 12.0,
+      "file_size_bytes": 6031199,
+      "extracted_frame_count": 54,
+      "thumbnail_count": 54,
+      "default_zone_id": "main_gate",
+      "monitoring_intent": "Detect mixed pedestrian, cyclist, and vehicle traffic passing a monitored gate/approach zone.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_gate_approach",
+          "zone_id": "main_gate",
+          "name": "Gate Approach Corridor",
+          "polygon_norm": [
+            [
+              0.12,
+              0.28
+            ],
+            [
+              0.88,
+              0.28
+            ],
+            [
+              0.88,
+              0.92
+            ],
+            [
+              0.12,
+              0.92
+            ]
+          ],
+          "baseline_frame_sec": 0
+        }
+      ],
+      "ocr_notes": "No burned-in HUD overlay; ambient scene text is minimal/low-contrast. Good baseline for motion/object continuity."
+    },
+    {
+      "slot": 3,
+      "video_id": "intel_worker_zone",
+      "title": "Intel IoT DevKit \u2014 Worker Zone Detection (1080p)",
+      "status": "ready",
+      "category": "restricted_zone",
+      "is_synthetic": false,
+      "source": "Intel IoT DevKit sample-videos (GitHub)",
+      "source_url": "https://raw.githubusercontent.com/intel-iot-devkit/sample-videos/master/worker-zone-detection.mp4",
+      "license": "CC BY 4.0",
+      "raw_path": "data/raw_videos/intel_worker_zone.mp4",
+      "frames_dir": "data/frames/intel_worker_zone",
+      "thumbs_dir": "data/frames/intel_worker_zone/thumbs",
+      "telemetry_path": "data/telemetry/intel_worker_zone.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 76,
+      "duration_sec": 75.876,
+      "width": 1920,
+      "height": 1080,
+      "codec": "h264",
+      "fps": 59.94,
+      "file_size_bytes": 12596893,
+      "extracted_frame_count": 76,
+      "thumbnail_count": 76,
+      "default_zone_id": "loading_bay",
+      "monitoring_intent": "Monitor personnel entering restricted loading/work bays, dwelling inside safety zones, and leaving equipment.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_restricted_workbay",
+          "zone_id": "loading_bay",
+          "name": "Restricted Work Bay",
+          "polygon_norm": [
+            [
+              0.18,
+              0.22
+            ],
+            [
+              0.82,
+              0.22
+            ],
+            [
+              0.82,
+              0.88
+            ],
+            [
+              0.18,
+              0.88
+            ]
+          ],
+          "baseline_frame_sec": 0
+        }
+      ],
+      "ocr_notes": "1080p high-clarity overhead/elevated angle; suitable for safety signage OCR and sharp SSIM watch-spot comparisons."
+    },
+    {
+      "slot": 4,
+      "video_id": "wiki_parking_cctv",
+      "title": "Wikimedia Commons \u2014 BLK-HDPTZ12 Parking Lot Security Camera (5m 17s)",
+      "status": "ready",
+      "category": "parking_cctv_long",
+      "is_synthetic": false,
+      "source": "Wikimedia Commons",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm",
+      "license": "Public domain",
+      "raw_path": "data/raw_videos/wiki_parking_cctv.webm",
+      "frames_dir": "data/frames/wiki_parking_cctv",
+      "thumbs_dir": "data/frames/wiki_parking_cctv/thumbs",
+      "telemetry_path": "data/telemetry/wiki_parking_cctv.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 317,
+      "duration_sec": 316.708,
+      "width": 1920,
+      "height": 1080,
+      "codec": "vp9",
+      "fps": 30.0,
+      "file_size_bytes": 67736771,
+      "extracted_frame_count": 316,
+      "thumbnail_count": 316,
+      "default_zone_id": "garage",
+      "monitoring_intent": "Long-duration (5+ min) real parking lot CCTV surveillance: vehicle movements, parked state continuity, and PTZ camera shifts.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_parking_lot_center",
+          "zone_id": "garage",
+          "name": "Central Parking Row",
+          "polygon_norm": [
+            [
+              0.15,
+              0.35
+            ],
+            [
+              0.85,
+              0.35
+            ],
+            [
+              0.85,
+              0.85
+            ],
+            [
+              0.15,
+              0.85
+            ]
+          ],
+          "baseline_frame_sec": 2
+        }
+      ],
+      "ocr_notes": "Real PTZ CCTV feed (check for burned-in camera OSD/timestamp on frames and signage/plates during zoom)."
+    },
+    {
+      "slot": 5,
+      "video_id": "wiki_uav_drone",
+      "title": "Wikimedia Commons \u2014 Photodrones UAV Drone Aerial Showreel",
+      "status": "ready",
+      "category": "aerial_drone",
+      "is_synthetic": false,
+      "source": "Wikimedia Commons",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Photodrones_UAV_drone_Showreel.webm",
+      "license": "CC BY 3.0",
+      "raw_path": "data/raw_videos/wiki_uav_drone.webm",
+      "frames_dir": "data/frames/wiki_uav_drone",
+      "thumbs_dir": "data/frames/wiki_uav_drone/thumbs",
+      "telemetry_path": "data/telemetry/wiki_uav_drone.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 124,
+      "duration_sec": 123.144,
+      "width": 1280,
+      "height": 720,
+      "codec": "vp9",
+      "fps": 25.0,
+      "file_size_bytes": 39104797,
+      "extracted_frame_count": 123,
+      "thumbnail_count": 123,
+      "default_zone_id": "perimeter_north",
+      "monitoring_intent": "Evaluate aerial drone perspective shifts, motion robustness, and adaptive VLM trigger gating on fast-changing UAV frames.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_aerial_center",
+          "zone_id": "perimeter_north",
+          "name": "Aerial Field of View Center",
+          "polygon_norm": [
+            [
+              0.2,
+              0.25
+            ],
+            [
+              0.8,
+              0.25
+            ],
+            [
+              0.8,
+              0.8
+            ],
+            [
+              0.2,
+              0.8
+            ]
+          ],
+          "baseline_frame_sec": 5
+        }
+      ],
+      "ocr_notes": "Moving aerial UAV video; watch-spot SSIM diff scores naturally spike across scene cuts \u2014 ideal for testing VLM rate-limiting and generalization."
+    },
+    {
+      "slot": null,
+      "video_id": "wiki_jalan_traffic",
+      "title": "Wikimedia Commons \u2014 Jalan Kuching Traffic, Kuala Lumpur (Bonus Real Traffic)",
+      "status": "ready",
+      "category": "bonus_traffic",
+      "is_synthetic": false,
+      "source": "Wikimedia Commons",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Jalan_Kuching_traffic%2C_Kuala_Lumpur_%28240110%29.webm",
+      "license": "CC BY-SA 4.0",
+      "raw_path": "data/raw_videos/wiki_jalan_traffic.webm",
+      "frames_dir": "data/frames/wiki_jalan_traffic",
+      "thumbs_dir": "data/frames/wiki_jalan_traffic/thumbs",
+      "telemetry_path": "data/telemetry/wiki_jalan_traffic.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 11,
+      "duration_sec": 10.496,
+      "width": 1920,
+      "height": 1080,
+      "codec": "vp9",
+      "fps": 30.01,
+      "file_size_bytes": 3986270,
+      "extracted_frame_count": 10,
+      "thumbnail_count": 10,
+      "default_zone_id": "main_gate",
+      "monitoring_intent": "Bonus short real-world multi-vehicle urban traffic clip for quick detector throughput checks.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_road_lanes",
+          "zone_id": "main_gate",
+          "name": "Roadway Lanes",
+          "polygon_norm": [
+            [
+              0.08,
+              0.4
+            ],
+            [
+              0.92,
+              0.4
+            ],
+            [
+              0.92,
+              0.9
+            ],
+            [
+              0.08,
+              0.9
+            ]
+          ],
+          "baseline_frame_sec": 0
+        }
+      ],
+      "ocr_notes": "Short 10.5s 1080p VP9 traffic clip; useful for quick latency profiling."
+    },
+    {
+      "slot": null,
+      "video_id": "synthetic_hud_test",
+      "title": "Synthetic HUD Test Clip (Automated OCR & Continuity Verification)",
+      "status": "ready",
+      "category": "synthetic_hud_test",
+      "is_synthetic": true,
+      "source": "Generated locally via ffmpeg (lavfi/drawbox/drawtext)",
+      "source_url": null,
+      "license": "CC0 / Synthetic local test artifact",
+      "raw_path": "data/raw_videos/synthetic_hud_test.mp4",
+      "frames_dir": "data/frames/synthetic_hud_test",
+      "thumbs_dir": "data/frames/synthetic_hud_test/thumbs",
+      "telemetry_path": "data/telemetry/synthetic_hud_test.jsonl",
+      "telemetry_synthetic": true,
+      "telemetry_records": 30,
+      "duration_sec": 30.0,
+      "width": 960,
+      "height": 540,
+      "codec": "h264",
+      "fps": 10.0,
+      "file_size_bytes": 50798,
+      "extracted_frame_count": 30,
+      "thumbnail_count": 30,
+      "default_zone_id": "main_gate",
+      "monitoring_intent": "Deterministic automated verification of 1-FPS extraction, Tesseract HUD/plate OCR parsing, and watch-spot occupancy transitions.",
+      "recommended_watch_spots": [
+        {
+          "spot_id": "ws_syn_main_gate",
+          "zone_id": "main_gate",
+          "name": "Synthetic Main Gate",
+          "polygon_norm": [
+            [
+              0.1,
+              0.3
+            ],
+            [
+              0.58,
+              0.3
+            ],
+            [
+              0.58,
+              0.87
+            ],
+            [
+              0.1,
+              0.87
+            ]
+          ],
+          "baseline_frame_sec": 0
+        },
+        {
+          "spot_id": "ws_syn_loading_bay",
+          "zone_id": "loading_bay",
+          "name": "Synthetic Loading Bay",
+          "polygon_norm": [
+            [
+              0.625,
+              0.333
+            ],
+            [
+              0.916,
+              0.333
+            ],
+            [
+              0.916,
+              0.815
+            ],
+            [
+              0.625,
+              0.815
+            ]
+          ],
+          "baseline_frame_sec": 0
+        }
+      ],
+      "ocr_notes": "Explicitly labeled synthetic_hud_test: crisp white monospace HUD bar (CAM01, date/time, ALT:18.0m, ZONE:MAIN_GATE, PLATE:CA7TRK942)."
+    },
+    {
+      "slot": 6,
+      "video_id": "unseen_night_gate_06",
+      "title": "Unseen Night Gate Patrol (Planned Blind Test)",
+      "status": "planned_unseen_test",
+      "category": "night_gate",
+      "is_synthetic": false,
+      "monitoring_intent": "Blind generalization test for low-light after-hours loitering detection with custom gate watch spot."
+    },
+    {
+      "slot": 7,
+      "video_id": "unseen_loading_dock_07",
+      "title": "Unseen Loading Dock Unattended Parcel (Planned Blind Test)",
+      "status": "planned_unseen_test",
+      "category": "loading_dock",
+      "is_synthetic": false,
+      "monitoring_intent": "Blind generalization test for EXTRA_OBJECT detection on an unseen dock camera angle."
+    },
+    {
+      "slot": 8,
+      "video_id": "unseen_fence_line_08",
+      "title": "Unseen Perimeter Fence Patrol (Planned Blind Test)",
+      "status": "planned_unseen_test",
+      "category": "perimeter_fence",
+      "is_synthetic": false,
+      "monitoring_intent": "Blind generalization test for perimeter breach alerts using dynamically supplied polygon coordinates."
+    },
+    {
+      "slot": 9,
+      "video_id": "unseen_rooftop_hvac_09",
+      "title": "Unseen Rooftop Equipment Inspection (Planned Blind Test)",
+      "status": "planned_unseen_test",
+      "category": "rooftop_inspection",
+      "is_synthetic": false,
+      "monitoring_intent": "Blind generalization test for non-parking infrastructure monitoring with arbitrary watch-spot intent."
+    },
+    {
+      "slot": 10,
+      "video_id": "unseen_anpr_driveway_10",
+      "title": "Unseen Driveway ANPR/OCR Clip (Planned Blind Test)",
+      "status": "planned_unseen_test",
+      "category": "driveway_ocr",
+      "is_synthetic": false,
+      "monitoring_intent": "Blind generalization test for repeat vehicle entry counting and license-plate OCR watchlist alerting."
+    }
+  ]
+}

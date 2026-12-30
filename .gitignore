@@ -1,0 +1,44 @@
+# Raw downloaded/generated video binaries
+data/raw_videos/*.mp4
+data/raw_videos/*.avi
+data/raw_videos/*.mkv
+data/raw_videos/*.webm
+data/raw_videos/*.mov
+
+# Extracted frames & thumbnails
+data/frames/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python / backend
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+*.egg-info/
+
+# Databases & local caches
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Frontend / Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.turbo/
+npm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,98 @@
+rules:
+  - name: "After-Hours Loitering"
+    description: "Trigger HIGH alert when a person dwells at least 30 seconds between 22:00 and 05:00."
+    enabled: true
+    severity: "HIGH"
+    zone_ids: []
+    spot_names: []
+    object_classes: ["person"]
+    time_window_start: "22:00"
+    time_window_end: "05:00"
+    min_dwell_sec: 30
+    min_repeats: null
+    extra_object_flag: false
+    restricted_zone_only: false
+    ocr_keywords: []
+    cooldown_sec: 45
+    recommended_action: "Verify identity via camera zoom, activate floodlight, and dispatch perimeter security."
+    notification_channels: ["email", "slack"]
+
+  - name: "Repeat Vehicle Entry"
+    description: "Trigger MEDIUM alert when a vehicle enters the monitored area 2 or more times in a session."
+    enabled: true
+    severity: "MEDIUM"
+    zone_ids: []
+    spot_names: []
+    object_classes: ["vehicle", "truck", "car", "van", "pickup"]
+    time_window_start: null
+    time_window_end: null
+    min_dwell_sec: null
+    min_repeats: 2
+    extra_object_flag: false
+    restricted_zone_only: false
+    ocr_keywords: []
+    cooldown_sec: 60
+    recommended_action: "Confirm authorization against gate log and inspect vehicle license plate."
+    notification_channels: ["slack"]
+
+  - name: "Unattended Extra Object"
+    description: "Trigger HIGH alert when an unexpected/extra object persists inside a watch-spot for >= 10 seconds."
+    enabled: true
+    severity: "HIGH"
+    zone_ids: []
+    spot_names: []
+    object_classes: []
+    time_window_start: null
+    time_window_end: null
+    min_dwell_sec: 10
+    min_repeats: null
+    extra_object_flag: true
+    restricted_zone_only: false
+    ocr_keywords: []
+    cooldown_sec: 45
+    recommended_action: "Isolate the watch-spot, inspect baseline vs current crop, and dispatch on-site check."
+    notification_channels: ["email", "slack"]
+
+  - name: "Restricted Watch-Spot Breach"
+    description: "Trigger CRITICAL alert when any person or vehicle enters a restricted watch-spot."
+    enabled: true
+    severity: "CRITICAL"
+    zone_ids: []
+    spot_names: []
+    object_classes: ["person", "vehicle", "truck", "car", "van", "pickup"]
+    time_window_start: null
+    time_window_end: null
+    min_dwell_sec: 0
+    min_repeats: null
+    extra_object_flag: false
+    restricted_zone_only: true
+    ocr_keywords: []
+    cooldown_sec: 30
+    recommended_action: "Immediately escalate to SOC duty officer and initiate emergency response protocol."
+    notification_channels: ["email", "slack"]
+
+  - name: "OCR Watchlist Keyword"
+    description: "Trigger MEDIUM alert when OCR text matches a security watchlist keyword or flagged code."
+    enabled: true
+    severity: "MEDIUM"
+    zone_ids: []
+    spot_names: []
+    object_classes: []
+    time_window_start: null
+    time_window_end: null
+    min_dwell_sec: null
+    min_repeats: null
+    extra_object_flag: false
+    restricted_zone_only: false
+    ocr_keywords:
+      - "UNAUTHORIZED"
+      - "BREACH"
+      - "TRESPASS"
+      - "RESTRICTED"
+      - "ALARM"
+      - "SOS"
+      - "STOLEN"
+      - "EMERGENCY"
+    cooldown_sec: 30
+    recommended_action: "Review OCR bounding box evidence and cross-check frame timestamp with security logs."
+    notification_channels: ["slack"]

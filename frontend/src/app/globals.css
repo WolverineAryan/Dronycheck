@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: #EEF1F6;
+    --surface: #F5F7FB;
+    --surface-elevated: #FAFBFD;
+    --surface-inset: #E6EBF2;
+    --ink: #111827;
+    --ink-secondary: #334155;
+    --muted: #64748B;
+    --border-subtle: rgba(15, 23, 42, 0.06);
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --accent-ink: #FFFFFF;
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.10);
+    --warning: #D97706;
+    --warning-soft: rgba(217, 119, 6, 0.10);
+    --danger: #E11D48;
+    --danger-soft: rgba(225, 29, 72, 0.10);
+    --shadow-dark: rgba(148, 163, 184, 0.34);
+    --shadow-dark-soft: rgba(148, 163, 184, 0.24);
+    --shadow-light: rgba(255, 255, 255, 0.92);
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+}
+
+@layer utilities {
+  .neu-raised {
+    background-color: var(--surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      8px 8px 18px var(--shadow-dark-soft),
+      -8px -8px 18px var(--shadow-light);
+  }
+
+  .neu-raised-sm {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      4px 4px 10px var(--shadow-dark-soft),
+      -4px -4px 10px var(--shadow-light);
+  }
+
+  .neu-inset {
+    background-color: var(--surface-inset);
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    box-shadow:
+      inset 3px 3px 7px var(--shadow-dark-soft),
+      inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+  }
+
+  .neu-pressed {
+    background-color: var(--surface-inset);
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    box-shadow:
+      inset 2px 2px 5px var(--shadow-dark),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.80);
+  }
+
+  .neu-accent {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    border: 1px solid rgba(29, 78, 216, 0.25);
+    box-shadow:
+      4px 6px 14px rgba(37, 99, 235, 0.24),
+      -2px -2px 6px rgba(255, 255, 255, 0.65);
+  }
+
+  .neu-accent:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .hud-text {
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+  }
+
+  .canvas-surface {
+    background-color: var(--bg-canvas);
+  }
+
+  .subtle-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+input[type="range"].neu-scrubber,
+input[type="range"].soc-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--surface-inset);
+  box-shadow:
+    inset 2px 2px 4px var(--shadow-dark-soft),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.85);
+  outline: none;
+}
+
+input[type="range"].neu-scrubber::-webkit-slider-thumb,
+input[type="range"].soc-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 2px solid var(--accent);
+  box-shadow:
+    2px 3px 6px var(--shadow-dark),
+    -1px -1px 4px var(--shadow-light);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"].neu-scrubber::-webkit-slider-thumb:hover,
+input[type="range"].soc-scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].neu-scrubber::-moz-range-thumb,
+input[type="range"].soc-scrubber::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 2px solid var(--accent);
+  box-shadow:
+    2px 3px 6px var(--shadow-dark),
+    -1px -1px 4px var(--shadow-light);
+  cursor: pointer;
+}
+
+select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+
+select::-ms-expand {
+  display: none;
+}

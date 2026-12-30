@@ -1,0 +1,11 @@
+{"sec": 0, "timestamp": "2026-12-30T16:45:00Z", "lat": 37.42195, "lon": -122.084282, "altitude_m": 20.0, "heading_deg": 90.0, "battery_pct": 96.0, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 1, "timestamp": "2026-12-30T16:45:01Z", "lat": 37.421951, "lon": -122.084282, "altitude_m": 20.05, "heading_deg": 90.9, "battery_pct": 95.6, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 2, "timestamp": "2026-12-30T16:45:02Z", "lat": 37.421953, "lon": -122.084282, "altitude_m": 20.1, "heading_deg": 91.8, "battery_pct": 95.3, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 3, "timestamp": "2026-12-30T16:45:03Z", "lat": 37.421954, "lon": -122.084283, "altitude_m": 20.15, "heading_deg": 92.7, "battery_pct": 94.9, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 4, "timestamp": "2026-12-30T16:45:04Z", "lat": 37.421956, "lon": -122.084283, "altitude_m": 20.2, "heading_deg": 93.6, "battery_pct": 94.5, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 5, "timestamp": "2026-12-30T16:45:05Z", "lat": 37.421957, "lon": -122.084283, "altitude_m": 20.24, "heading_deg": 94.5, "battery_pct": 94.2, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 6, "timestamp": "2026-12-30T16:45:06Z", "lat": 37.421958, "lon": -122.084284, "altitude_m": 20.27, "heading_deg": 95.3, "battery_pct": 93.8, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 7, "timestamp": "2026-12-30T16:45:07Z", "lat": 37.42196, "lon": -122.084285, "altitude_m": 20.3, "heading_deg": 96.2, "battery_pct": 93.5, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 8, "timestamp": "2026-12-30T16:45:08Z", "lat": 37.421961, "lon": -122.084286, "altitude_m": 20.33, "heading_deg": 97.0, "battery_pct": 93.1, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 9, "timestamp": "2026-12-30T16:45:09Z", "lat": 37.421962, "lon": -122.084286, "altitude_m": 20.34, "heading_deg": 97.8, "battery_pct": 92.7, "zone_id": "main_gate", "is_synthetic_telemetry": true}
+{"sec": 10, "timestamp": "2026-12-30T16:45:10Z", "lat": 37.421963, "lon": -122.084287, "altitude_m": 20.35, "heading_deg": 98.6, "battery_pct": 92.4, "zone_id": "main_gate", "is_synthetic_telemetry": true}

@@ -1,0 +1,88 @@
+{
+  "property_id": "flytbase-demo-compound-01",
+  "property_name": "Northridge Logistics & Residence Compound",
+  "coordinate_system": "WGS84",
+  "note": "Synthetic demonstration geofence polygons used with companion telemetry.",
+  "zones": [
+    {
+      "zone_id": "main_gate",
+      "name": "Main Entry Gate",
+      "zone_type": "restricted_access",
+      "sensitivity": "high",
+      "after_hours_window": { "start": "22:00", "end": "05:00" },
+      "default_monitoring_intent": "Detect unauthorized pedestrians, after-hours loitering, tailgating vehicles, and license plate/gate HUD text.",
+      "polygon_latlon": [
+        [37.42201, -122.08448],
+        [37.42201, -122.08418],
+        [37.42182, -122.08418],
+        [37.42182, -122.08448]
+      ],
+      "default_watch_spot_norm": [
+        [0.12, 0.30],
+        [0.62, 0.30],
+        [0.62, 0.90],
+        [0.12, 0.90]
+      ]
+    },
+    {
+      "zone_id": "garage",
+      "name": "Covered Vehicle Garage",
+      "zone_type": "parking_bay",
+      "sensitivity": "medium",
+      "after_hours_window": { "start": "22:00", "end": "05:00" },
+      "default_monitoring_intent": "Track vehicle entries, exits, dwell duration, repeat visitors (e.g., Blue Ford F150), and parked state changes.",
+      "polygon_latlon": [
+        [37.42228, -122.08412],
+        [37.42228, -122.08378],
+        [37.42204, -122.08378],
+        [37.42204, -122.08412]
+      ],
+      "default_watch_spot_norm": [
+        [0.18, 0.28],
+        [0.82, 0.28],
+        [0.82, 0.88],
+        [0.18, 0.88]
+      ]
+    },
+    {
+      "zone_id": "perimeter_north",
+      "name": "North Perimeter Fence",
+      "zone_type": "perimeter_restricted",
+      "sensitivity": "critical",
+      "after_hours_window": { "start": "20:00", "end": "06:00" },
+      "default_monitoring_intent": "Flag fence breaches, unexpected human presence, and unattended objects left along the north boundary.",
+      "polygon_latlon": [
+        [37.42265, -122.08455],
+        [37.42265, -122.08370],
+        [37.42246, -122.08370],
+        [37.42246, -122.08455]
+      ],
+      "default_watch_spot_norm": [
+        [0.08, 0.20],
+        [0.92, 0.20],
+        [0.92, 0.72],
+        [0.08, 0.72]
+      ]
+    },
+    {
+      "zone_id": "loading_bay",
+      "name": "East Loading Bay",
+      "zone_type": "delivery_zone",
+      "sensitivity": "medium",
+      "after_hours_window": { "start": "21:00", "end": "06:00" },
+      "default_monitoring_intent": "Monitor delivery vans, read license plates and bay HUD signage, and detect unattended crates or packages.",
+      "polygon_latlon": [
+        [37.42212, -122.08374],
+        [37.42212, -122.08340],
+        [37.42184, -122.08340],
+        [37.42184, -122.08374]
+      ],
+      "default_watch_spot_norm": [
+        [0.22, 0.32],
+        [0.86, 0.32],
+        [0.86, 0.86],
+        [0.22, 0.86]
+      ]
+    }
+  ]
+}
