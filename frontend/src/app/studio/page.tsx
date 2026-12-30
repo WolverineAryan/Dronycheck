@@ -83,8 +83,23 @@ export default function StudioPage() {
           .catch(() => ({ items: [], total: 0 })),
       ]);
       setWatchSpots(spots);
-      setFrames(frRes.items);
-      setBaselineSec(frRes.items[0]?.sec ?? 0);
+      let loadedFrames = frRes.items;
+      if (loadedFrames.length === 0) {
+        try {
+          const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+          const r = await fetch(`${base}/api/v1/videos/${encodeURIComponent(vid)}/preview-frames`, { cache: "no-store" });
+          if (r.ok) {
+            const previews = (await r.json()) as FrameItem[];
+            if (Array.isArray(previews) && previews.length > 0) {
+              loadedFrames = previews;
+            }
+          }
+        } catch {
+          loadedFrames = [];
+        }
+      }
+      setFrames(loadedFrames);
+      setBaselineSec(loadedFrames[0]?.sec ?? 0);
     } catch {
       setWatchSpots([]);
       setFrames([]);
@@ -264,23 +279,60 @@ export default function StudioPage() {
       const res = await api.analyzeVideo(selectedVideoId, { mode });
       const sid = res.session_id || res.id;
       if (sid) setLastSessionId(sid);
+
+      let finalStatus = String(res.status || "running").toLowerCase();
+      if (sid && finalStatus === "running") {
+        const deadline = Date.now() + 180_000;
+        while (Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 2000));
+          const sessions = await api.getSessions().catch(() => []);
+          const current = sessions.find((s) => s.id === sid);
+          if (current) {
+            finalStatus = String(current.status || "running").toLowerCase();
+            if (finalStatus === "completed" || finalStatus === "failed") {
+              break;
+            }
+          }
+        }
+      }
+
       setRunning(false);
+      await reloadCatalog(selectedVideoId);
+      await loadVideoDetails(selectedVideoId);
       await refreshHealth();
-      setFeed((prev) => [
-        {
-          id: `ok-${Date.now()}`,
-          kind: "done",
-          text: res.message || `Session ${sid || "ready"} complete.`,
-          time: new Date().toLocaleTimeString(),
-        },
-        ...prev,
-      ]);
-      pushToast({
-        kind: "session",
-        title: "Analysis Complete",
-        body: sid ? `Session ${sid} ready.` : "Results saved.",
-        href: sid ? `/replay?session=${sid}` : "/replay",
-      });
+
+      if (finalStatus === "failed") {
+        setFeed((prev) => [
+          {
+            id: `fail-${Date.now()}`,
+            kind: "alert",
+            text: `Analysis failed for session ${sid || ""}.`,
+            time: new Date().toLocaleTimeString(),
+          },
+          ...prev,
+        ]);
+        pushToast({
+          kind: "alert",
+          title: "Analysis Failed",
+          body: "Check backend logs for details.",
+        });
+      } else {
+        setFeed((prev) => [
+          {
+            id: `ok-${Date.now()}`,
+            kind: "done",
+            text: res.message || `Session ${sid || "ready"} complete.`,
+            time: new Date().toLocaleTimeString(),
+          },
+          ...prev,
+        ]);
+        pushToast({
+          kind: "session",
+          title: "Analysis Complete",
+          body: sid ? `Session ${sid} ready.` : "Results saved.",
+          href: sid ? `/replay?session=${sid}` : "/replay",
+        });
+      }
     } catch (err) {
       setRunning(false);
       setFeed((prev) => [
@@ -378,6 +430,7 @@ export default function StudioPage() {
             ) : (
               <>
                 <WatchSpotCanvas
+                  key={baselineFrame?.image_url || selectedVideoId || "empty"}
                   imageUrl={
                     baselineFrame?.image_url ||
                     baselineFrame?.thumbnail_url ||

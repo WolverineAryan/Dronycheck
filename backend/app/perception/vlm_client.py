@@ -118,9 +118,9 @@ class VlmClient:
         api_key: str = "",
         llm_model: str = "openai/gpt-oss-120b",
         vlm_model: str = "qwen/qwen3.8-27b",
-        timeout_sec: float = 25.0,
-        rate_per_minute: float = 25.0,
-        max_retries: int = 3,
+        timeout_sec: float = 20.0,
+        rate_per_minute: float = 10.0,
+        max_retries: int = 2,
     ):
         self.base_url = (base_url or "https://api.groq.com/openai/v1").rstrip("/")
         self.api_key = (api_key or "").strip()
@@ -149,11 +149,11 @@ class VlmClient:
                 async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
                     resp = await client.post(url, headers=self._headers(), json=payload)
                 if resp.status_code == 429:
-                    backoff = min(20.0, (2 ** attempt) * 1.5)
+                    backoff = min(6.0, (2 ** attempt) * 1.5)
                     retry_after = resp.headers.get("retry-after")
                     if retry_after:
                         try:
-                            backoff = min(20.0, max(backoff, float(retry_after)))
+                            backoff = min(6.0, max(backoff, float(retry_after)))
                         except ValueError:
                             pass
                     logger.warning("LLM HTTP 429; backing off %.1fs (attempt %d/%d)", backoff, attempt + 1, self.max_retries)
@@ -202,7 +202,6 @@ class VlmClient:
         if not self.is_configured:
             return self._deterministic_synthesis(req, latency_ms=(time.perf_counter() - start) * 1000.0)
 
-        baseline_url = _encode_image_data_url(req.baseline_image_path)
         current_url = _encode_image_data_url(req.current_image_path) or _encode_image_data_url(req.full_frame_path)
 
         objects_desc = [
@@ -226,14 +225,10 @@ class VlmClient:
 
         content: list[dict[str, Any]] = [{"type": "text", "text": structured_ctx}]
         model_to_use = self.llm_model
-        if baseline_url or current_url:
+        if current_url:
             model_to_use = self.vlm_model
-            if baseline_url:
-                content.append({"type": "text", "text": "Reference BASELINE watch-spot crop:"})
-                content.append({"type": "image_url", "image_url": {"url": baseline_url}})
-            if current_url:
-                content.append({"type": "text", "text": "CURRENT watch-spot crop / frame:"})
-                content.append({"type": "image_url", "image_url": {"url": current_url}})
+            content.append({"type": "text", "text": "CURRENT watch-spot crop / frame:"})
+            content.append({"type": "image_url", "image_url": {"url": current_url}})
 
         payload = {
             "model": model_to_use,

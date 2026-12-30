@@ -203,6 +203,30 @@ def get_video(video_id: str) -> dict[str, Any]:
     return video
 
 
+@router.get("/videos/{video_id}/preview-frames")
+def get_video_preview_frames(video_id: str, limit: int = Query(default=120, ge=1, le=500)) -> list[dict[str, Any]]:
+    repo = get_repository()
+    if not repo.get_video(video_id):
+        raise HTTPException(status_code=404, detail=f"Video '{video_id}' not found")
+    frames_dir = (settings.frames_path / video_id).resolve()
+    if not frames_dir.is_relative_to(settings.frames_path.resolve()) or not frames_dir.is_dir():
+        return []
+    jpgs = sorted(frames_dir.glob("frame_*.jpg"))[:limit]
+    return [
+        {
+            "id": f"preview_{video_id}_{idx}",
+            "video_id": video_id,
+            "frame_idx": idx,
+            "sec": idx,
+            "image_url": f"/static/frames/{video_id}/{jpg.name}",
+            "thumbnail_url": f"/static/frames/{video_id}/{jpg.with_suffix('.webp').name}"
+            if jpg.with_suffix(".webp").is_file()
+            else f"/static/frames/{video_id}/{jpg.name}",
+        }
+        for idx, jpg in enumerate(jpgs)
+    ]
+
+
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
 UPLOAD_CHUNK_BYTES = 1024 * 1024

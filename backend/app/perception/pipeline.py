@@ -666,19 +666,17 @@ class AnalysisPipeline:
                 frame_alerts.extend(fired)
 
             # Trigger Gate: Decide whether to invoke Layer C VLM contextualizer
+            max_vlm_calls = 10
             trigger_reason: str | None = None
-            if mode == "hybrid" and use_vlm:
-                if frame_alerts:
+            if mode == "hybrid" and use_vlm and metrics.vlm_calls_made < max_vlm_calls:
+                since_last = sec - last_vlm_sec
+                if frame_alerts and since_last >= 3:
                     trigger_reason = "alert_fired"
-                elif cont_update.extra_object_detected:
+                elif cont_update.extra_object_detected and since_last >= 5:
                     trigger_reason = "extra_object"
-                elif cont_update.repeat_entry_detected:
+                elif cont_update.repeat_entry_detected and since_last >= 8:
                     trigger_reason = "repeat_entry"
-                elif cont_update.new_entry:
-                    trigger_reason = "new_track"
-                elif cont_update.state_changed:
-                    trigger_reason = "spot_state_change"
-                elif (sec - last_vlm_sec) >= self.settings.vlm_heartbeat_sec:
+                elif since_last >= self.settings.vlm_heartbeat_sec:
                     trigger_reason = "periodic_heartbeat"
 
             primary_spot_state = next(

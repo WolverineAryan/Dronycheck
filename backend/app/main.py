@@ -3,7 +3,14 @@
 from __future__ import annotations
 
 import logging
+import os
+import shutil
+import tarfile
+import tempfile
 from contextlib import asynccontextmanager
+from pathlib import Path
+
+import httpx
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +27,68 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+def _maybe_restore_seed_bundle(repo) -> None:
+    url = os.environ.get("SEED_BUNDLE_URL", "").strip()
+    if not url or repo.count_videos() > 0:
+        return
+    if not (url.startswith("https://") or url.startswith("http://")):
+        logger.warning("Ignoring invalid SEED_BUNDLE_URL scheme")
+        return
+
+    logger.info("Downloading seed bundle from SEED_BUNDLE_URL...")
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            with httpx.stream("GET", url, follow_redirects=True, timeout=180.0) as resp:
+                resp.raise_for_status()
+                for chunk in resp.iter_bytes(chunk_size=1024 * 1024):
+                    tmp.write(chunk)
+
+        db_target = None
+        if settings.resolved_database_url.startswith("sqlite:///"):
+            db_target = Path(settings.resolved_database_url[len("sqlite:///") :]).resolve()
+            db_target.parent.mkdir(parents=True, exist_ok=True)
+
+        frames_root = settings.frames_path.resolve()
+        frames_root.mkdir(parents=True, exist_ok=True)
+
+        with tarfile.open(tmp_path, "r:gz") as tf:
+            for member in tf.getmembers():
+                if not member.isfile():
+                    continue
+                name = member.name.replace("\\", "/").lstrip("./")
+                if ".." in Path(name).parts:
+                    continue
+                if name == "dronycheck.db" and db_target is not None:
+                    src = tf.extractfile(member)
+                    if src:
+                        with src, db_target.open("wb") as out:
+                            shutil.copyfileobj(src, out)
+                elif name.startswith("frames/"):
+                    rel = name[len("frames/") :]
+                    dest = (frames_root / rel).resolve()
+                    if not dest.is_relative_to(frames_root):
+                        continue
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    src = tf.extractfile(member)
+                    if src:
+                        with src, dest.open("wb") as out:
+                            shutil.copyfileobj(src, out)
+
+        repo.init_db()
+        logger.info(
+            "Seed bundle restored: %d videos, %d frames.",
+            repo.count_videos(),
+            repo.count_frames(),
+        )
+    except Exception as exc:
+        logger.warning("Seed bundle restore failed: %s", exc)
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # Ensure static frames directory exists
@@ -27,9 +96,10 @@ async def lifespan(_app: FastAPI):
     settings.spots_path.mkdir(parents=True, exist_ok=True)
     settings.raw_videos_path.mkdir(parents=True, exist_ok=True)
 
-    # Init DB & seed default rules + demo data if empty
+    # Init DB & restore optional pre-indexed demo bundle before fallback seeding
     repo = get_repository()
     repo.init_db()
+    _maybe_restore_seed_bundle(repo)
 
     if not repo.list_rules():
         try:
