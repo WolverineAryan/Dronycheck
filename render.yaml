@@ -1,0 +1,36 @@
+# Render Blueprint for Dronycheck Backend (FastAPI + FFmpeg + Tesseract OCR)
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Note: Persistent disks require `plan: starter` (or higher).
+# To test on `plan: free` without a disk, change `plan` to `free` and remove the `disk:` block
+# (note: free services spin down when idle and reset ephemeral storage on restart).
+
+services:
+  - type: web
+    name: dronycheck-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: oregon
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    disk:
+      name: dronycheck-data
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: VLM_MODEL
+        value: qwen/qwen3.8-27b
+      - key: DATA_DIR
+        value: /data
+      - key: DATABASE_URL
+        value: sqlite:////data/dronycheck.db
+      - key: FRONTEND_ORIGIN
+        sync: false

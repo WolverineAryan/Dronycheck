@@ -141,6 +141,39 @@ Open **`http://localhost:3000`** in your browser.
 
 ---
 
+## Live Deployment (Render + Vercel)
+
+The repository includes ready-to-deploy Docker + Render Blueprint config:
+- [`backend/Dockerfile`](backend/Dockerfile) — Python 3.12, `uv`, **FFmpeg**, and **Tesseract OCR** (enables live OCR in production)
+- [`backend/.dockerignore`](backend/.dockerignore) — Blocks `.env`, `.venv`, caches, and local DB files from the build context
+- [`render.yaml`](render.yaml) — Render Blueprint for `dronycheck-backend` with a `2 GB` persistent disk mounted at `/data`
+
+### 1. Deploy Backend on Render
+1. In Render, click **New → Blueprint** and connect `WolverineAryan/Dronycheck` (or **New → Web Service**, Runtime: **Docker**, Root Directory: `backend`, Dockerfile: `./Dockerfile`).
+2. Fill the two prompted secrets in Render's dashboard:
+   - `LLM_API_KEY` — your GroqCloud API key
+   - `FRONTEND_ORIGIN` — your deployed Vercel URL (e.g., `https://dronycheck.vercel.app`)
+3. *(Persistent disk requires `starter` plan or higher.)* To keep the 5 pre-indexed real videos (`599` frames), copy `backend/data/dronycheck.db` (`3.5 MB`) and `data/frames/` (`96.7 MB`) into `/data` via Render Shell / SSH:
+   - Pack locally:
+     ```bash
+     tar -czf dronycheck_data.tar.gz -C backend/data dronycheck.db -C ../../data frames
+     ```
+   - Upload and extract into `/data` so you have `/data/dronycheck.db` and `/data/frames/...`.
+   - Restart the Render service and verify `GET https://<your-render-url>/api/v1/health` returns `"video_count": 5, "frame_count": 599`.
+
+*(To run on Render's `free` plan without a disk, change `plan: starter` to `plan: free` and remove the `disk:` block in [`render.yaml`](render.yaml); note free instances sleep when idle and reset uploaded files on restart.)*
+
+### 2. Deploy Frontend on Vercel
+1. Import `WolverineAryan/Dronycheck` in [vercel.com/new](https://vercel.com/new).
+2. Set **Root Directory** to `frontend`.
+3. Add environment variable:
+   ```env
+   NEXT_PUBLIC_API_URL=https://<your-render-url>
+   ```
+4. Deploy, then paste the live Vercel URL back into `FRONTEND_ORIGIN` on Render.
+
+---
+
 ## Dashboard Tabs
 
 | Route | Purpose |
