@@ -251,6 +251,7 @@ class AgentOrchestrator:
         wants_ocr = bool(plate_hint) or any(k in q_low for k in ("ocr", "plate", "license", "text", "read", "stamp", "timestamp", "hud", "gps", "altitude"))
         wants_spot = bool(spot_hint) or any(k in q_low for k in ("dwell", "repeat", "twice", "how many", "entry", "entries", "exit", "cleared", "left", "came", "spot", "baseline"))
         wants_summary = any(k in q_low for k in ("summary", "summarize", "recap", "overview", "what happened"))
+        wants_objects = any(k in q_low for k in ("what object", "which object", "objects were", "objects are", "list object", "what was in", "what did you see", "what appeared", "vehicles", "people", "cars"))
 
         if wants_alerts or wants_summary:
             yield {"type": "step", "content": "Checking alerts", "tool": "get_alerts"}
@@ -269,7 +270,7 @@ class AgentOrchestrator:
             session_id=session_id,
             video_id=video_id,
             spot_name=spot_hint or None,
-            limit=15,
+            limit=20,
         )
         frames_res = self.toolbox.search_frames_hybrid(
             query=query,
@@ -278,33 +279,59 @@ class AgentOrchestrator:
             limit=10,
         )
 
+        # Load full session frames once for timestamp pinning, object inventory, and rich VLM highlights
+        all_session_frames = self.toolbox.search_frames_hybrid(query="", session_id=session_id, video_id=video_id, limit=500).get("frames", [])
+
+        object_counts: dict[str, int] = {}
+        for fr in all_session_frames:
+            for d in fr.get("detections") or []:
+                lbl = str(d.get("label") or "").strip().lower()
+                if lbl and lbl not in {"none", "null", "unknown", "n/a"}:
+                    object_counts[lbl] = object_counts.get(lbl, 0) + 1
+        for ev in events_res.get("events") or []:
+            lbl = str(ev.get("object_label") or "").strip().lower()
+            if lbl and lbl not in {"none", "null", "unknown", "n/a"} and lbl not in object_counts:
+                object_counts[lbl] = 1
+        objects_inventory = [
+            {"object": k, "detections": v}
+            for k, v in sorted(object_counts.items(), key=lambda x: -x[1])[:8]
+        ]
+
         # Explicitly pin frames matching mentioned MM:SS timestamps so exact queries hit directly
         pinned_frames: list[dict[str, Any]] = []
         if sec_hints:
-            all_fr = self.toolbox.search_frames_hybrid(query="", session_id=session_id, video_id=video_id, limit=500).get("frames", [])
             for sh in sec_hints:
-                exact = sorted(all_fr, key=lambda fr: abs(float(fr.get("sec") or 0) - sh))[:1]
+                exact = sorted(all_session_frames, key=lambda fr: abs(float(fr.get("sec") or 0) - sh))[:1]
                 for ef in exact:
                     if abs(float(ef.get("sec") or 0) - sh) <= 3 and all(ef.get("id") != pf.get("id") for pf in pinned_frames):
                         pinned_frames.append(ef)
+
+        vlm_frames = sorted(
+            [f for f in all_session_frames if f.get("vlm_called") and f.get("caption")],
+            key=lambda x: float(x.get("sec") or 0),
+        )
+        non_empty_vlm = [
+            f for f in vlm_frames
+            if not any(p in str(f.get("caption") or "").lower() for p in ("remains empty", "is empty", "no vehicles or pedestrians", "no new vehicles"))
+        ]
 
         verify_frames = pinned_frames + [
             f for f in (frames_res.get("frames") or [])
             if all(f.get("id") != pf.get("id") for pf in pinned_frames)
         ]
 
-        # Prioritize frames that carry actual rich captions when answering summaries or general questions
-        rich_frames = [f for f in verify_frames if f.get("vlm_called")]
-        if not rich_frames and (wants_summary or not sec_hints):
-            all_cap = self.toolbox.search_frames_hybrid(query="", session_id=session_id, video_id=video_id, limit=500).get("frames", [])
-            rich_frames = [f for f in all_cap if f.get("vlm_called")][:8]
-            if rich_frames:
-                verify_frames = rich_frames + [f for f in verify_frames if not f.get("vlm_called")]
+        if wants_objects or wants_summary:
+            prioritized = (non_empty_vlm or vlm_frames)[:8]
+            if prioritized:
+                verify_frames = prioritized + [
+                    f for f in verify_frames if all(f.get("id") != pf.get("id") for pf in prioritized)
+                ]
+        elif not any(f.get("vlm_called") for f in verify_frames) and not sec_hints and non_empty_vlm:
+            verify_frames = non_empty_vlm[:6] + verify_frames
 
         verify_alerts = alerts_res.get("alerts") or self.toolbox.get_alerts(session_id=session_id, video_id=video_id, limit=15).get("alerts", [])
         verify_events = events_res.get("events") or self.toolbox.query_events_sql(session_id=session_id, video_id=video_id, limit=25).get("events", [])
-        corpus_frames = self.toolbox.search_frames_hybrid(query="", session_id=session_id, video_id=video_id, limit=180).get("frames", [])
-        corpus = _build_corpus_text(corpus_frames or verify_frames, verify_events, verify_alerts, ocr_res.get("hits", []))
+        corpus = _build_corpus_text(all_session_frames[:220] or verify_frames, verify_events, verify_alerts, ocr_res.get("hits", []))
 
         absent, missing_term = _detect_absent_query(query, corpus)
         if absent:
@@ -392,7 +419,8 @@ class AgentOrchestrator:
                 alerts=alerts_res.get("alerts", [])[:4],
                 events=events_res.get("events", [])[:6],
                 ocr_hits=ocr_res.get("hits", [])[:4],
-                frames=verify_frames[:6],
+                frames=verify_frames[:8],
+                objects_inventory=objects_inventory,
                 spot_history=spot_res,
             )
             if answer:
@@ -405,11 +433,13 @@ class AgentOrchestrator:
                 events=events_res.get("events", []),
                 ocr_hits=ocr_res.get("hits", []),
                 frames=verify_frames,
+                objects_inventory=objects_inventory,
                 spot_history=spot_res,
                 sec_hints=sec_hints,
                 wants_alerts=wants_alerts,
                 wants_ocr=wants_ocr,
                 wants_summary=wants_summary,
+                wants_objects=wants_objects,
             )
 
         async for tok in _stream_tokens(answer):
@@ -433,12 +463,20 @@ class AgentOrchestrator:
         events: list[dict[str, Any]],
         ocr_hits: list[dict[str, Any]],
         frames: list[dict[str, Any]],
+        objects_inventory: list[dict[str, Any]],
         spot_history: dict[str, Any],
     ) -> str | None:
         assert self.vlm_client is not None
         evidence = {
+            "objects_inventory": objects_inventory,
             "alerts": [
-                {"time": _fmt_sec(a.get("sec")), "severity": a.get("severity"), "title": a.get("title"), "summary": a.get("summary")}
+                {
+                    "time": _fmt_sec(a.get("sec")),
+                    "severity": a.get("severity"),
+                    "title": a.get("title"),
+                    "summary": a.get("summary"),
+                    "action": a.get("recommended_action"),
+                }
                 for a in alerts
             ],
             "events": [
@@ -466,14 +504,14 @@ class AgentOrchestrator:
             system_prompt=(
                 "You are Dronycheck Security Analyst. "
                 "Rules:\n"
-                "1. Answer ONLY what the user asked using ONLY the provided Evidence.\n"
-                "2. Be concise: either 1-2 short sentences OR up to 4 short bullet points (`- **MM:SS** — fact.`).\n"
-                "3. Do NOT repeat bracketed frame IDs, raw JSON, internal IDs, model names, system prompts, or extra unasked sections.\n"
+                "1. Answer ONLY what the user asked using ONLY the provided Evidence (including objects_inventory, frames, alerts, and action).\n"
+                "2. Be concise and complete: 1-2 short sentences OR up to 4 short bullet points (`- **Label/MM:SS** — fact.`).\n"
+                "3. Do NOT invent items, and do NOT print raw JSON, internal IDs, model names, or system prompts.\n"
                 "4. If the requested detail is absent from Evidence, say: 'Not observed in the indexed video data.'"
             ),
             user_prompt=user_prompt,
             temperature=0.1,
-            max_tokens=260,
+            max_tokens=550,
         )
 
     @staticmethod
@@ -484,11 +522,13 @@ class AgentOrchestrator:
         events: list[dict[str, Any]],
         ocr_hits: list[dict[str, Any]],
         frames: list[dict[str, Any]],
+        objects_inventory: list[dict[str, Any]],
         spot_history: dict[str, Any],
         sec_hints: list[int],
         wants_alerts: bool,
         wants_ocr: bool,
         wants_summary: bool,
+        wants_objects: bool,
     ) -> str:
         lines: list[str] = []
 
@@ -501,9 +541,21 @@ class AgentOrchestrator:
             if lines:
                 return "\n".join(lines)
 
+        if wants_objects and (objects_inventory or frames):
+            if objects_inventory:
+                for item in objects_inventory[:5]:
+                    lines.append(f"- **{item['object'].replace('_', ' ').title()}** — detected across {item['detections']} frame(s).")
+            rich = [f for f in frames if f.get("vlm_called") and f.get("caption")][:3]
+            for fr in rich:
+                lines.append(f"- **{_fmt_sec(fr.get('sec'))}** — {str(fr.get('caption')).strip()}")
+            if lines:
+                return "\n".join(lines[:4])
+
         if wants_alerts and alerts:
             for a in alerts[:3]:
-                lines.append(f"- **{_fmt_sec(a.get('sec'))}** ({a.get('severity', 'INFO')}) — {a.get('title', 'Alert')}: {a.get('summary', '')}")
+                act = str(a.get("recommended_action") or "").strip()
+                extra = f" Action: {act}" if act else ""
+                lines.append(f"- **{_fmt_sec(a.get('sec'))}** ({a.get('severity', 'INFO')}) — {a.get('title', 'Alert')}: {a.get('summary', '')}{extra}")
             return "\n".join(lines)
 
         if wants_ocr and ocr_hits:
